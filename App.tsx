@@ -1,28 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, FolderClosed, Github, Heart, Keyboard, LucideIcon, Mail, Moon, Sun } from 'lucide-react';
 import { ContactModal } from './components/modals/ContactModal';
 import { DonationModal } from './components/modals/DonationModal';
 import { CryptoModal } from './components/modals/CryptoModal';
 import { ImagePopup } from './components/overlays/ImagePopup';
-import { Spiral, Star } from './components/Artwork';
-import { Orbit } from './components/Orbit';
+import { Greeting, Seascape } from './components/Artwork';
 import { useTheme } from './components/hooks';
 
 const GITHUB_URL = 'https://github.com/chenyy1069';
 const PROJECTS_URL = 'https://navigation.chenyy.cc';
 
-function LinkBody({ no, label, zh, meta }: { no: string; label: string; zh: string; meta: string }) {
+interface LinkBodyProps {
+  icon: LucideIcon;
+  label: string;
+  zh: string;
+  meta: string;
+  external?: boolean;
+}
+
+function LinkBody({ icon: Icon, label, zh, meta, external }: LinkBodyProps) {
+  const Arrow = external ? ArrowUpRight : ArrowRight;
   return (
     <>
-      <span className="link-no">{no}</span>
-      <span className="link-label">
-        {label}
-        <small lang="zh-CN">{zh}</small>
-      </span>
+      <Icon className="link-icon" strokeWidth={1.7} aria-hidden="true" />
+      <span className="link-label" lang="en">{label}</span>
+      <span className="link-zh">{zh}</span>
       <span className="link-meta">{meta}</span>
-      <span className="card-arrow" aria-hidden="true">
-        <ArrowUpRight size={18} strokeWidth={1.5} />
-      </span>
+      <Arrow className="link-arrow" strokeWidth={1.6} aria-hidden="true" />
     </>
   );
 }
@@ -32,29 +36,22 @@ export default function App() {
   const [isDonationOpen, setIsDonationOpen] = useState(false);
   const [isCryptoOpen, setIsCryptoOpen] = useState(false);
   const [qrImage, setQrImage] = useState<string | null>(null);
-  const [starTurns, setStarTurns] = useState(0);
+  const [signal, setSignal] = useState(0);
   const { theme, toggle } = useTheme();
 
   // The entrance sequence is pure CSS; drop its class once it has played.
   useEffect(() => {
-    const id = window.setTimeout(() => document.documentElement.classList.remove('is-entering'), 2800);
+    const id = window.setTimeout(() => document.documentElement.classList.remove('is-entering'), 1200);
     return () => window.clearTimeout(id);
   }, []);
 
   const anyOpen = isContactOpen || isDonationOpen || isCryptoOpen || qrImage !== null;
 
-  // Esc peels off the top-most layer; single keys open the four links.
+  // Single-key shortcuts only apply to the home screen.
   useEffect(() => {
+    if (anyOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if (e.key === 'Escape') {
-        if (qrImage) setQrImage(null);
-        else if (isCryptoOpen) setIsCryptoOpen(false);
-        else if (isContactOpen) setIsContactOpen(false);
-        else if (isDonationOpen) setIsDonationOpen(false);
-        return;
-      }
-      if (anyOpen) return;
       if ((e.target as HTMLElement).closest('input, textarea')) return;
       switch (e.key.toLowerCase()) {
         case 'c':
@@ -73,66 +70,63 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [anyOpen, qrImage, isCryptoOpen, isContactOpen, isDonationOpen]);
+  }, [anyOpen]);
 
   return (
     <>
       <div className="shell">
-        <header className="site-header" style={{ '--turns': starTurns } as React.CSSProperties}>
+        <header className="site-header" style={{ '--turns': signal } as React.CSSProperties}>
           <span className="wordmark">
-            <Star className="brand-mark" />
-            <span>
-              chenyy<span className="wordmark-dot">.</span>cc
-            </span>
+            <span className="brand-mark" aria-hidden="true" />
+            chenyy.cc
           </span>
           <button
             type="button"
-            className="round-btn"
+            className="theme-switch"
             onClick={() => {
               toggle();
-              setStarTurns((n) => n + 1);
+              setSignal((n) => n + 1);
             }}
             aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
             aria-pressed={theme === 'dark'}
           >
-            {theme === 'dark' ? <Sun size={17} strokeWidth={1.5} /> : <Moon size={17} strokeWidth={1.5} />}
+            <Sun size={19} aria-hidden="true" />
+            <Moon size={18} aria-hidden="true" />
           </button>
         </header>
 
         <main className="card">
-          <div className="card-copy">
-            <h1 className="display">
-              Hi! Welcome to <em>ChenYY</em>
-              <Spiral className="glyph-spiral" />
-              <span className="sr-only">🌀</span>'s site!
-            </h1>
-
-            <nav className="links" aria-label="Links">
-              <button type="button" className="link" onClick={() => setIsContactOpen(true)}>
-                <LinkBody no="01" label="Contact" zh="联系" meta="1@chenyy.cc" />
-              </button>
-              <button type="button" className="link" onClick={() => setIsDonationOpen(true)}>
-                <LinkBody no="02" label="Donate" zh="打赏" meta="alipay · wechat · crypto" />
-              </button>
-              <a className="link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                <LinkBody no="03" label="My Github Page" zh="代码" meta="github.com/chenyy1069" />
-              </a>
-              <a className="link" href={PROJECTS_URL} target="_blank" rel="noopener noreferrer">
-                <LinkBody no="04" label="My Projects" zh="项目" meta="navigation.chenyy.cc" />
-              </a>
-            </nav>
-          </div>
-
-          <Orbit />
+          <Greeting />
+          <nav className="links" aria-label="Links">
+            <button type="button" className="link" aria-keyshortcuts="c" aria-haspopup="dialog" onClick={() => setIsContactOpen(true)}>
+              <LinkBody icon={Mail} label="Contact" zh="联系" meta="1@chenyy.cc" />
+            </button>
+            <button type="button" className="link" aria-keyshortcuts="d" aria-haspopup="dialog" onClick={() => setIsDonationOpen(true)}>
+              <LinkBody icon={Heart} label="Donate" zh="打赏" meta="Alipay · WeChat · Crypto" />
+            </button>
+            <a className="link" aria-keyshortcuts="g" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              <LinkBody icon={Github} label="GitHub" zh="代码" meta="github.com/chenyy1069" external />
+            </a>
+            <a className="link" aria-keyshortcuts="p" href={PROJECTS_URL} target="_blank" rel="noopener noreferrer">
+              <LinkBody icon={FolderClosed} label="Projects" zh="项目" meta="navigation.chenyy.cc" external />
+            </a>
+          </nav>
+          <Seascape signal={signal} />
         </main>
 
         <footer className="site-footer">
           <span>© {new Date().getFullYear()} ChenYY</span>
-          <span className="footer-keys">KEYS — C · D · G · P</span>
+          <svg className="waves" viewBox="0 0 64 16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
+            <path d="M0 5q8-8 16 0t16 0 16 0 16 0M0 12q8-8 16 0t16 0 16 0 16 0" />
+          </svg>
+          <span className="footer-keys">
+            <Keyboard size={19} strokeWidth={1.6} aria-hidden="true" />
+            <span>Shortcuts</span>
+            <kbd>C</kbd><kbd>D</kbd><kbd>G</kbd><kbd>P</kbd>
+          </span>
         </footer>
       </div>
 
-      {/* Dialogs, stacked by z-index: donate 40 < contact 50 < crypto 60 < QR 70 */}
       <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
 
       <DonationModal

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Wallet, Smartphone, CreditCard, LucideIcon } from 'lucide-react';
+import { ArrowRight, Wallet, Smartphone, CreditCard, LucideIcon } from 'lucide-react';
 import { Panel } from './Panel';
 
 interface DonationModalProps {
@@ -16,7 +16,7 @@ const Method = ({ icon: Icon, label, onClick }: { icon: LucideIcon; label: strin
     </span>
     <span className="method-label">{label}</span>
     <span className="card-arrow" aria-hidden="true">
-      <ArrowUpRight size={16} strokeWidth={1.5} />
+      <ArrowRight size={20} strokeWidth={1.6} />
     </span>
   </button>
 );
@@ -25,10 +25,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({ isOpen, onClose, o
   if (!isOpen) return null;
 
   return (
-    <Panel kicker="02 / DONATE" title="Donate" zIndex={40} onClose={onClose}>
-      <Method icon={Smartphone} label="AliPay" onClick={() => onShowImage('https://res.chenyy.cc/alipay.jpg')} />
-      <Method icon={CreditCard} label="WechatPay" onClick={() => onShowImage('https://res.chenyy.cc/wechatpay.jpg')} />
-      <Method icon={Wallet} label="Cryptos" onClick={onOpenCrypto} />
+    <Panel title="Donate" zh="打赏" onClose={onClose}>
+      <Method icon={Smartphone} label="Alipay" onClick={() => onShowImage('https://res.chenyy.cc/alipay.jpg')} />
+      <Method icon={CreditCard} label="WeChat Pay" onClick={() => onShowImage('https://res.chenyy.cc/wechatpay.jpg')} />
+      <Method icon={Wallet} label="Crypto" onClick={onOpenCrypto} />
     </Panel>
   );
 };

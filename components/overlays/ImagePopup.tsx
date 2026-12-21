@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { Layer } from '../modals/Panel';
 
 interface ImagePopupProps {
   imageUrl: string | null;
@@ -10,14 +11,14 @@ export const ImagePopup: React.FC<ImagePopupProps> = ({ imageUrl, onClose }) => 
   if (!imageUrl) return null;
 
   return (
-    <div className="layer" style={{ zIndex: 70 }} onClick={onClose}>
-      <figure className="qr" onClick={(e) => e.stopPropagation()}>
-        <button className="round-btn qr-close" onClick={onClose} aria-label="Close" autoFocus>
-          <X size={17} strokeWidth={1.5} />
+    <Layer title="扫码打赏" onClose={onClose}>
+      <figure className="qr">
+        <button className="round-btn qr-close" onClick={onClose} aria-label="关闭">
+          <X size={19} strokeWidth={1.6} />
         </button>
-        <img src={imageUrl} alt="Payment QR Code" />
-        <figcaption>FIG. — SCAN · 扫码</figcaption>
+        <img src={imageUrl} alt="收款二维码" />
+        <figcaption>扫码打赏 · Scan to donate</figcaption>
       </figure>
-    </div>
+    </Layer>
   );
 };
