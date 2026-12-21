@@ -15,7 +15,7 @@ const CryptoItem = ({ label, address }: { label: string; address: string }) => {
     <div className="crypto">
       <div className="crypto-label">
         <span>{label}</span>
-        {copied && <span className="copied"><i className="square" aria-hidden="true" />Copied</span>}
+        {copied && <span className="copied" role="status">已复制</span>}
       </div>
       <button className="crypto-address" onClick={() => copy(address)} title="Click to copy">
         <span>{address}</span>
@@ -29,7 +29,7 @@ export const CryptoModal: React.FC<CryptoModalProps> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   return (
-    <Panel kicker="02 / DONATE — CRYPTO" title="Crypto Addresses" footer="Click address to copy to clipboard" zIndex={60} wide onClose={onClose}>
+    <Panel title="Crypto" zh="加密货币" footer="点击复制地址 · Click to copy address" wide onClose={onClose}>
       <div className="crypto-list">
         <CryptoItem label="Bitcoin" address="Bc1quekrfj6mh76d8kgjmqtmh24ffa34ha5fsydjzy" />
         <CryptoItem label="Ethereum" address="0x80AD0861b4c68dC9b9de0eB88A135e89CB08F974" />

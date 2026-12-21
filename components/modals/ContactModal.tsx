@@ -25,7 +25,7 @@ const ContactItem: React.FC<ContactItemProps> = ({ icon: Icon, label, value }) =
       <span className="row-text">
         <span className="row-label">
           {label}
-          {copied && <span className="copied"><i className="square" aria-hidden="true" />Copied</span>}
+          {copied && <span className="copied" role="status">已复制</span>}
         </span>
         <span className="row-value">{value}</span>
       </span>
@@ -38,7 +38,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   if (!isOpen) return null;
 
   return (
-    <Panel kicker="01 / CONTACT" title="Contact Info" footer="Click an item to copy" zIndex={50} onClose={onClose}>
+    <Panel title="Contact" zh="联系" footer="点击复制 · Click to copy" onClose={onClose}>
       <ContactItem icon={Mail} label="Email" value="1@chenyy.cc" />
       <ContactItem icon={MessageCircle} label="Telegram" value="@Chenyy1069" />
       <ContactItem icon={MessageSquareText} label="WeChat" value="@19129958669" />

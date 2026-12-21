@@ -6,10 +6,12 @@ const fallbackCopy = (text: string) => {
   el.setAttribute('readonly', '');
   el.style.position = 'fixed';
   el.style.opacity = '0';
-  document.body.appendChild(el);
+  // Background content is inert while a modal dialog is open.
+  const parent = document.activeElement?.closest('dialog') ?? document.body;
+  parent.appendChild(el);
   el.select();
   document.execCommand('copy');
-  document.body.removeChild(el);
+  el.remove();
 };
 
 /** Copies text to the clipboard and flags `copied` for a moment. */

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'chenyy-theme';
-const PAPER: Record<Theme, string> = { light: '#f4f1e9', dark: '#20221d' };
+const PAPER: Record<Theme, string> = { light: '#f9f6ec', dark: '#0c192a' };
 
 const readStored = (): Theme | null => {
   try {
